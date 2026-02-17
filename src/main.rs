@@ -17,19 +17,19 @@ fn main() {
 }
 
 fn run() -> Result<(), Box<dyn std::error::Error>> {
+    let client = reqwest::blocking::Client::builder()
+        .user_agent("DalamudStatsCli")
+        .build()?;
+
     // Phase 1: Fetch and display current stats table
     let url = "https://raw.githubusercontent.com/Valiice/DalamudPluginRepo/master/repo.json";
-    let plugins: Vec<Plugin> = reqwest::blocking::get(url)?.json::<Vec<Plugin>>()?;
+    let plugins: Vec<Plugin> = client.get(url).send()?.json::<Vec<Plugin>>()?;
     table::print_stats_table(&plugins);
 
-    // Phase 2: Get repo path and commit list
-    let repo_path = std::env::args()
-        .nth(1)
-        .unwrap_or_else(|| r"B:\Downloads\Coding\CSharp\DalamudPluginRepo".to_string());
+    // Phase 2: Get commit list from GitHub API
+    println!("\nFetching commit history from GitHub...");
 
-    println!("\nCollecting git history from {repo_path}...");
-
-    let commits = git::get_commit_list(&repo_path)?;
+    let commits = git::get_commit_list(&client)?;
     if commits.is_empty() {
         println!("No history data found. Skipping chart.");
         return Ok(());
@@ -58,6 +58,6 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let current_names: HashSet<String> = plugins.iter().map(|p| p.name.clone()).collect();
 
     // Phase 3: Enter TUI with loading + chart
-    tui::run_tui(&repo_path, commits, start_index, cache, &current_names)?;
+    tui::run_tui(&client, commits, start_index, cache, &current_names)?;
     Ok(())
 }

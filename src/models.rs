@@ -3,6 +3,22 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 #[derive(Deserialize, Debug)]
+pub struct GitHubCommit {
+    pub sha: String,
+    pub commit: GitHubCommitDetail,
+}
+
+#[derive(Deserialize, Debug)]
+pub struct GitHubCommitDetail {
+    pub committer: GitHubCommitActor,
+}
+
+#[derive(Deserialize, Debug)]
+pub struct GitHubCommitActor {
+    pub date: String,
+}
+
+#[derive(Deserialize, Debug)]
 #[serde(rename_all = "PascalCase")]
 pub struct Plugin {
     pub name: String,

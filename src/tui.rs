@@ -15,11 +15,12 @@ use ratatui::{
     text::{Line, Span},
     widgets::{Axis, Block, Borders, Chart, Dataset, Gauge, GraphType, Paragraph},
 };
+use reqwest::blocking::Client;
 use std::collections::HashSet;
 use std::io;
 
 pub fn run_tui(
-    repo_path: &str,
+    client: &Client,
     commits: Vec<(String, f64)>,
     start_index: usize,
     mut cache: HistoryCache,
@@ -43,7 +44,7 @@ pub fn run_tui(
             while current_index < batch_end {
                 let (ref hash, timestamp) = commits[current_index];
                 process_commit(
-                    repo_path,
+                    client,
                     hash,
                     timestamp,
                     &mut cache.plugins,
